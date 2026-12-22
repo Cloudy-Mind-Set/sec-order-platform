@@ -1,0 +1,71 @@
+Markdown# Sec Order Platform
+
+A cloud-native, security-focused **Order Management Platform** built with **FastAPI**, **PostgreSQL**, **Kubernetes (`kind`)**, and **Terraform**. This project demonstrates end-to-end DevSecOps practices including containerization, Kubernetes RBAC, zero-trust network policies, metrics collection with Prometheus, and automated security alerting.
+
+---
+
+## Key Features
+
+- **RESTful Order API:** Built with [FastAPI](https://fastapi.tiangolo.com/) with structured data models, authentication, and PostgreSQL persistence.
+- **Containerized Workload:** Production-ready Docker image definition (`app/Dockerfile`) for consistent local and cluster deployments.
+- **Kubernetes Security Hardening:**
+  - Dedicated namespace and least-privilege **RBAC** (`k8s/01-namespace-rbac-secret.yaml`).
+  - Pod-level traffic isolation using **NetworkPolicies** (`k8s/03-networkpolicy.yaml`).
+  - Secrets excluded from version control via `.gitignore`.
+- **Observability & Alerting:**
+  - Prometheus `ServiceMonitor` for automated metrics scraping (`k8s/04-servicemonitor.yaml`).
+  - Security alerting rules (`k8s/05-security-alert.yaml`).
+- **Infrastructure as Code (IaC):** Monitoring stack configuration managed via **Terraform** (`terraform/`).
+
+---
+
+## Repository Structure
+
+```text
+sec-order-platform/
+├── app/
+│   ├── Dockerfile                    # Container image definition for FastAPI
+│   ├── auth.py                       # Authentication & authorization logic
+│   ├── database.py                   # Database connection & session management
+│   ├── main.py                       # FastAPI application entry point & routes
+│   ├── models.py                     # SQLAlchemy / data models
+│   └── requirements.txt              # Python dependencies
+├── k8s/
+│   ├── kind-config.yaml              # Local Kubernetes cluster config (kind)
+│   ├── 00-postgres.yaml              # PostgreSQL deployment & service
+│   ├── 01-namespace-rbac-secret.yaml # Namespace, RBAC roles/bindings & Secret template
+│   ├── 02-deployment-service.yaml    # FastAPI app deployment & Kubernetes service
+│   ├── 03-networkpolicy.yaml         # Zero-trust NetworkPolicy rules
+│   ├── 04-servicemonitor.yaml        # Prometheus ServiceMonitor manifest
+│   └── 05-security-alert.yaml        # PrometheusRule for security alerts
+├── terraform/
+│   ├── providers.tf                  # Terraform provider configuration
+│   ├── monitoring.tf                 # Monitoring stack managed as code
+│   └── .terraform.lock.hcl           # Locked provider versions
+└── .gitignore                        # Excludes secrets, .env, and Terraform state
+Tech StackLayerTechnologyBackendPython 3.10+, FastAPI, PostgreSQLContainerizationDockerOrchestrationKubernetes (kind)SecurityRBAC, Kubernetes NetworkPolicy, Secret ManagementIaCTerraformObservabilityPrometheus (ServiceMonitor & Alerting Rules)PrerequisitesEnsure the following tools are installed on your machine:DockerkubectlkindTerraformPython 3.10+ (for local development)Getting Started1. Clone the RepositoryBashgit clone [https://github.com/Cloudy-Mind-Set/sec-order-platform.git](https://github.com/Cloudy-Mind-Set/sec-order-platform.git)
+cd sec-order-platform
+2. Run Locally (Development)Bashcd app
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload
+3. Build the Docker ImageBashdocker build -t sec-order-platform:latest ./app
+4. Deploy to Local Kubernetes (kind)Bash# Create the local cluster
+kind create cluster --config k8s/kind-config.yaml
+
+# Load the image into the kind cluster
+kind load docker-image sec-order-platform:latest
+
+# Apply manifests
+kubectl apply -f k8s/01-namespace-rbac-secret.yaml
+kubectl apply -f k8s/00-postgres.yaml
+kubectl apply -f k8s/02-deployment-service.yaml
+kubectl apply -f k8s/03-networkpolicy.yaml
+kubectl apply -f k8s/04-servicemonitor.yaml
+kubectl apply -f k8s/05-security-alert.yaml
+5. Provision Monitoring with TerraformBashcd terraform
+terraform init
+terraform plan
+terraform apply
+Security NotesSensitive files (such as .env, local database secret manifests, and terraform.tfstate) are intentionally excluded via .gitignore.Before deploying to production, configure real secrets securely (e.g., via Kubernetes Secrets injected by CI/CD or an external secrets manager) and review the RBAC and NetworkPolicy definitions in k8s/.AuthorSusheel Prajapati — @Cloudy-Mind-Set
