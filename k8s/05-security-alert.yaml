@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: order-api-security-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: order-api-security
+      rules:
+        - alert: HighAuthFailureRate
+          expr: sum(increase(order_api_auth_failures_total[2m])) > 10
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: "Possible API key brute-force attack detected"
+            description: "More than 10 failed API key attempts on order-api in the last 2 minutes."
